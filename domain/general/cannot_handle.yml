@@ -1,0 +1,10 @@
+responses:
+  utter_no_relevant_answer_found:
+    - text: "I'm sorry, I can't help with that. I can help with logging expenses and viewing spending breakdowns. Say 'help' to see what I can do."
+      metadata:
+        rephrase: True
+      translation:
+        sr: "Žao mi je, ne mogu da pomognem sa tim. Mogu da pomognem sa upisom troškova i pregledom potrošnje. Recite 'pomoć' za više detalja."
+    - text: "I'm not able to assist with that. I can help track your personal expenses. What would you like to do?"
+      metadata:
+        rephrase: True

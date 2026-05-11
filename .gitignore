@@ -1,0 +1,44 @@
+# Environment & secrets
+.env
+.env.*
+
+# Python virtualenvs
+.venv/
+venv/
+env/
+mcp_server/.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pycache
+
+# Rasa generated
+models/
+.rasa/
+results/
+
+# Local runtime data
+data/expenses.jsonl
+data/expenses.db
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE & editor
+.cursor/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Node (if any tooling is added later)
+node_modules/

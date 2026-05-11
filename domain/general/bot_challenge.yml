@@ -1,0 +1,6 @@
+
+responses:
+  utter_bot_challenge:
+    - text: "You got it - I'm a virtual agent. I'll do my best to help with your {skills_summary}."
+      translation:
+        sr: "Tačno — ja sam virtuelni asistent. Potrudiću se da vam pomognem sa {skills_summary}."

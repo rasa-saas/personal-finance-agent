@@ -1,0 +1,41 @@
+version: "3.1"
+
+flows:
+  list_recent_expenses:
+    name: list_recent_expenses
+    description: >
+      Show a list of the user's most recent individual expense entries with
+      amounts, dates, categories, and descriptions.
+      Triggered by: "show my recent expenses", "list my last expenses",
+      "what did I spend money on", "pokaži mi poslednje troškove",
+      "prikaži troškove", "koje sam troškove imao".
+      Different from spending analytics — this shows individual entries,
+      not aggregated totals.
+    steps:
+      - collect: list_expenses_limit
+        description: >
+          How many recent expenses to show. Default to 10 if the user
+          doesn't specify. Extract the number from phrases like
+          "last 5", "poslednja 3", "recent 20".
+        ask_before_filling: false
+
+      - id: fetch_recent
+        call: list_expenses
+        mcp_server: finance_db
+        mapping:
+          input:
+            - param: limit
+              slot: list_expenses_limit
+          output:
+            - slot: list_expenses_result
+              value: result.structuredContent.result
+            - slot: analytics_error
+              value: result.structuredContent.has_error
+        next:
+          - if: slots.analytics_error
+            then:
+              - action: utter_list_expenses_error
+                next: END
+          - else:
+              - action: utter_list_expenses_result
+                next: END

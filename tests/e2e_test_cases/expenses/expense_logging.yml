@@ -1,0 +1,42 @@
+stub_custom_actions:
+  action_save_expense:
+    events:
+      - event: slot
+        name: has_save_error
+        value: false
+      - event: slot
+        name: saved_expense_summary
+        value: "1,200.00 RSD on food (2026-05-11)"
+    responses: []
+
+test_cases:
+  - test_case: log expense happy path
+    steps:
+      - user: "I spent 1200 RSD on food today"
+        assertions:
+          - flow_started:
+              flow_ids:
+                - log_expense
+              operator: any
+          - bot_uttered:
+              utter_name: utter_ask_expense_confirm
+      - user: "yes, save it"
+        assertions:
+          - action_executed: action_save_expense
+          - bot_uttered:
+              utter_name: utter_expense_saved
+
+  - test_case: log expense user cancels
+    steps:
+      - user: "Log 50 EUR on entertainment yesterday"
+        assertions:
+          - flow_started:
+              flow_ids:
+                - log_expense
+              operator: any
+          - bot_uttered:
+              utter_name: utter_ask_expense_confirm
+      - user: "cancel"
+        assertions:
+          - bot_uttered:
+              utter_name: utter_expense_cancelled

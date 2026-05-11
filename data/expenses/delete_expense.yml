@@ -1,0 +1,41 @@
+version: "3.1"
+
+flows:
+  delete_last_expense:
+    name: delete_last_expense
+    description: >
+      Delete or undo the most recently logged expense entry.
+      Triggered by: "delete last expense", "undo last entry",
+      "obrisi poslednji trosak", "greška, poništi", "cancel last",
+      "remove what I just added", "I made a mistake".
+    steps:
+      - collect: delete_confirm
+        description: >
+          Ask the user to confirm they want to delete the last expense.
+          Set to true if they confirm, false if they cancel.
+
+        next:
+          - if: not slots.delete_confirm
+            then:
+              - action: utter_delete_cancelled
+                next: END
+          - else: do_delete
+
+      - id: do_delete
+        call: delete_last_expense
+        mcp_server: finance_db
+        mapping:
+          input: []
+          output:
+            - slot: delete_result
+              value: result.structuredContent.result
+            - slot: analytics_error
+              value: result.structuredContent.has_error
+        next:
+          - if: slots.analytics_error
+            then:
+              - action: utter_delete_error
+                next: END
+          - else:
+              - action: utter_delete_result
+                next: END

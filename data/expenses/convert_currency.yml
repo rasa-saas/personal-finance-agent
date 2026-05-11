@@ -1,0 +1,53 @@
+version: "3.1"
+
+flows:
+  convert_currency:
+    name: convert_currency
+    description: >
+      Convert an amount from one currency to another using live exchange rates.
+      Triggered by: "what is 100 USD in EUR", "convert 50 EUR to RSD",
+      "kako je 200 dolara u evrima", "koliko je 100 evra u dinarima",
+      "what's the exchange rate", "kurs dolara", "kurs evra".
+      Supports all major currencies including RSD, EUR, USD, GBP, CHF and 150+ more.
+    steps:
+      - collect: convert_amount
+        description: >
+          The numeric amount to convert. Extract from phrases like
+          "100 USD", "fifty euros", "200 dinara". Numbers only.
+
+      - collect: convert_from
+        description: >
+          The source currency code (e.g. USD, EUR, RSD, GBP, CHF).
+          Extract from the user message: "dollars" → USD, "euros"/"evra" → EUR,
+          "dinara"/"dinar"/"RSD" → RSD, "pounds" → GBP, "francs" → CHF.
+
+      - collect: convert_to
+        description: >
+          The target currency code (e.g. EUR, USD, RSD).
+          Extract from the user message. If the user only asks "in dinars" → RSD,
+          "in euros"/"u evrima" → EUR, "in dollars" → USD.
+
+      - id: do_convert
+        call: convert_amount
+        mcp_server: finance_db
+        mapping:
+          input:
+            - param: amount
+              slot: convert_amount
+            - param: from_currency
+              slot: convert_from
+            - param: to_currency
+              slot: convert_to
+          output:
+            - slot: convert_result
+              value: result.structuredContent.result
+            - slot: analytics_error
+              value: result.structuredContent.has_error
+        next:
+          - if: slots.analytics_error
+            then:
+              - action: utter_convert_error
+                next: END
+          - else:
+              - action: utter_convert_result
+                next: END

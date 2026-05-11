@@ -1,0 +1,360 @@
+version: "3.1"
+
+slots:
+  # --- expense logging ---
+  expense_amount:
+    type: float
+    mappings:
+      - type: from_llm
+
+  expense_currency:
+    type: categorical
+    values:
+      - rsd
+      - eur
+      - usd
+      - gbp
+      - chf
+      - other
+    mappings:
+      - type: from_llm
+
+  expense_category:
+    type: categorical
+    values:
+      - food
+      - transport
+      - utilities
+      - entertainment
+      - health
+      - shopping
+      - other
+    mappings:
+      - type: from_llm
+
+  expense_date:
+    type: text
+    mappings:
+      - type: from_llm
+
+  expense_description:
+    type: text
+    mappings:
+      - type: from_llm
+
+  expense_confirm:
+    type: bool
+    mappings:
+      - type: from_llm
+
+  has_save_error:
+    type: bool
+    mappings:
+      - type: controlled
+
+  save_error_reason:
+    type: text
+    mappings:
+      - type: controlled
+
+  saved_expense_summary:
+    type: text
+    mappings:
+      - type: controlled
+
+  # --- spending analytics ---
+  analytics_period:
+    type: categorical
+    values:
+      - today
+      - this_week
+      - last_week
+      - this_month
+      - last_month
+      - all_time
+      - custom
+    mappings:
+      - type: from_llm
+
+  analytics_date_from:
+    type: text
+    mappings:
+      - type: from_llm
+
+  analytics_date_to:
+    type: text
+    mappings:
+      - type: from_llm
+
+  analytics_category_filter:
+    type: text
+    mappings:
+      - type: from_llm
+
+  analytics_result:
+    type: text
+    mappings:
+      - type: controlled
+
+  analytics_error:
+    type: bool
+    mappings:
+      - type: controlled
+
+  categories_result:
+    type: text
+    mappings:
+      - type: controlled
+
+  # --- list recent expenses ---
+  list_expenses_limit:
+    type: float
+    mappings:
+      - type: from_llm
+
+  list_expenses_result:
+    type: text
+    mappings:
+      - type: controlled
+
+  # --- delete expense ---
+  delete_result:
+    type: text
+    mappings:
+      - type: controlled
+
+  delete_confirm:
+    type: bool
+    mappings:
+      - type: from_llm
+
+  # --- currency conversion ---
+  convert_amount:
+    type: float
+    mappings:
+      - type: from_llm
+
+  convert_from:
+    type: text
+    mappings:
+      - type: from_llm
+
+  convert_to:
+    type: text
+    mappings:
+      - type: from_llm
+
+  convert_result:
+    type: text
+    mappings:
+      - type: controlled
+
+actions:
+  - action_save_expense
+  - action_get_spending_analytics
+
+responses:
+  utter_ask_expense_amount:
+    - text: "How much did you spend?"
+      translation:
+        sr: "Koliko ste potrošili?"
+    - text: "What was the amount?"
+
+  utter_ask_expense_currency:
+    - text: "Which currency?"
+      translation:
+        sr: "Koja valuta?"
+      buttons:
+        - title: "RSD"
+          payload: "/SetSlots(expense_currency=rsd)"
+        - title: "EUR"
+          payload: "/SetSlots(expense_currency=eur)"
+        - title: "USD"
+          payload: "/SetSlots(expense_currency=usd)"
+        - title: "GBP"
+          payload: "/SetSlots(expense_currency=gbp)"
+        - title: "CHF"
+          payload: "/SetSlots(expense_currency=chf)"
+
+  utter_ask_expense_category:
+    - text: "What category?"
+      translation:
+        sr: "Koja kategorija?"
+      buttons:
+        - title: "Food"
+          payload: "/SetSlots(expense_category=food)"
+        - title: "Transport"
+          payload: "/SetSlots(expense_category=transport)"
+        - title: "Utilities"
+          payload: "/SetSlots(expense_category=utilities)"
+        - title: "Entertainment"
+          payload: "/SetSlots(expense_category=entertainment)"
+        - title: "Health"
+          payload: "/SetSlots(expense_category=health)"
+        - title: "Shopping"
+          payload: "/SetSlots(expense_category=shopping)"
+        - title: "Other"
+          payload: "/SetSlots(expense_category=other)"
+
+  utter_ask_expense_date:
+    - text: "When did this expense happen? (today, yesterday, or YYYY-MM-DD)"
+      translation:
+        sr: "Kada je nastao ovaj trošak? (danas, juče ili GGGG-MM-DD)"
+
+  utter_ask_expense_description:
+    - text: "Any short note about this? (or say 'none')"
+      translation:
+        sr: "Kratka napomena? (ili recite 'bez')"
+    - text: "Optional: add a note about this expense, or say 'none' to skip."
+
+  utter_ask_expense_confirm:
+    - text: "Save {expense_amount} {expense_currency} for {expense_category} on {expense_date}?"
+      translation:
+        sr: "Sačuvati {expense_amount} {expense_currency} za {expense_category} na dan {expense_date}?"
+      buttons:
+        - title: "Yes, save it"
+          payload: "/SetSlots(expense_confirm=true)"
+        - title: "Cancel"
+          payload: "/SetSlots(expense_confirm=false)"
+
+  utter_expense_saved:
+    - text: "Done! Expense logged: {saved_expense_summary}"
+      translation:
+        sr: "Gotovo! Trošak upisan: {saved_expense_summary}"
+    - text: "Saved: {saved_expense_summary}"
+
+  utter_expense_cancelled:
+    - text: "No problem, expense not saved."
+      translation:
+        sr: "U redu, trošak nije sačuvan."
+    - text: "Okay, cancelled."
+
+  utter_expense_save_error:
+    - text: "Sorry, I couldn't save that expense. Please try again."
+      translation:
+        sr: "Žao mi je, nisam uspeo da sačuvam trošak. Pokušajte ponovo."
+
+  utter_invalid_expense_amount:
+    - text: "The amount must be greater than zero. How much did you spend?"
+      translation:
+        sr: "Iznos mora biti veći od nule. Koliko ste potrošili?"
+
+  utter_ask_analytics_period:
+    - text: "Which time period would you like to see?"
+      translation:
+        sr: "Za koji period?"
+      buttons:
+        - title: "Today"
+          payload: "/SetSlots(analytics_period=today)"
+        - title: "This week"
+          payload: "/SetSlots(analytics_period=this_week)"
+        - title: "Last week"
+          payload: "/SetSlots(analytics_period=last_week)"
+        - title: "This month"
+          payload: "/SetSlots(analytics_period=this_month)"
+        - title: "Last month"
+          payload: "/SetSlots(analytics_period=last_month)"
+        - title: "All time"
+          payload: "/SetSlots(analytics_period=all_time)"
+        - title: "Custom range"
+          payload: "/SetSlots(analytics_period=custom)"
+
+  utter_ask_analytics_date_from:
+    - text: "From which date? (YYYY-MM-DD, e.g. 2026-05-01)"
+      translation:
+        sr: "Od kog datuma? (GGGG-MM-DD, npr. 2026-05-01)"
+
+  utter_ask_analytics_date_to:
+    - text: "Up to which date? (YYYY-MM-DD, or say 'today')"
+      translation:
+        sr: "Do kog datuma? (GGGG-MM-DD, ili recite 'danas')"
+
+  utter_ask_analytics_category_filter:
+    - text: "Filter by category? Say a category name (food, transport, etc.) or 'all'."
+      translation:
+        sr: "Filtrirajte po kategoriji? Recite naziv kategorije ili 'sve'."
+
+  utter_analytics_result:
+    - text: "{analytics_result}"
+      translation:
+        sr: "{analytics_result}"
+
+  utter_analytics_error:
+    - text: "Sorry, I couldn't load your spending data right now."
+      translation:
+        sr: "Žao mi je, nisam uspeo da učitam podatke o potrošnji."
+
+  utter_categories_result:
+    - text: "{categories_result}"
+      translation:
+        sr: "{categories_result}"
+
+  utter_categories_error:
+    - text: "Sorry, I couldn't load your categories right now."
+      translation:
+        sr: "Žao mi je, nisam uspeo da učitam kategorije."
+
+  utter_list_expenses_result:
+    - text: "{list_expenses_result}"
+      translation:
+        sr: "{list_expenses_result}"
+
+  utter_list_expenses_error:
+    - text: "Sorry, I couldn't load your recent expenses."
+      translation:
+        sr: "Žao mi je, nisam uspeo da učitam nedavne troškove."
+
+  utter_ask_list_expenses_limit:
+    - text: "How many recent expenses would you like to see?"
+      translation:
+        sr: "Koliko nedavnih troškova želite da vidite?"
+
+  utter_ask_delete_confirm:
+    - text: "Are you sure you want to delete the last logged expense?"
+      translation:
+        sr: "Da li ste sigurni da želite da obrišete poslednji uneti trošak?"
+      buttons:
+        - title: "Yes, delete it"
+          payload: "/SetSlots(delete_confirm=true)"
+        - title: "Cancel"
+          payload: "/SetSlots(delete_confirm=false)"
+
+  utter_delete_result:
+    - text: "{delete_result}"
+      translation:
+        sr: "{delete_result}"
+
+  utter_delete_cancelled:
+    - text: "Okay, nothing deleted."
+      translation:
+        sr: "U redu, ništa nije obrisano."
+
+  utter_delete_error:
+    - text: "Sorry, I couldn't delete that expense."
+      translation:
+        sr: "Žao mi je, nisam uspeo da obrišem trošak."
+
+  utter_ask_convert_amount:
+    - text: "How much would you like to convert?"
+      translation:
+        sr: "Koliko želite da konvertujete?"
+
+  utter_ask_convert_from:
+    - text: "From which currency?"
+      translation:
+        sr: "Iz koje valute?"
+
+  utter_ask_convert_to:
+    - text: "To which currency?"
+      translation:
+        sr: "U koju valutu?"
+
+  utter_convert_result:
+    - text: "{convert_result}"
+      translation:
+        sr: "{convert_result}"
+
+  utter_convert_error:
+    - text: "Sorry, I couldn't fetch the exchange rate right now."
+      translation:
+        sr: "Žao mi je, nisam uspeo da dobijem kurs valute."

@@ -1,0 +1,80 @@
+version: "3.1"
+
+flows:
+  get_spending_analytics:
+    description: >
+      Shows a breakdown of the user's recorded expenses. Use when the user asks
+      about their spending habits, how much they spent, budget overview, expense
+      summary, spending history, or wants to see recent purchases by category
+      or time period — including specific date ranges like "from May 1st" or
+      "between April and now".
+    steps:
+      - collect: analytics_period
+        description: >
+          Time period to analyse. Values: today, this_week, last_week,
+          this_month, last_month, all_time, custom.
+          Map common phrases: 'this week' → this_week,
+          'last week' / 'prošle nedelje' / 'prethodne nedelje' → last_week,
+          'this month' → this_month, 'last month' → last_month,
+          'all' or 'everything' → all_time.
+          For specific date ranges like 'from May 1st', 'since Monday',
+          or 'between X and Y', use custom.
+        next:
+          - if: "slots.analytics_period == 'custom'"
+            then:
+              - collect: analytics_date_from
+                description: >
+                  Start date for the custom range in ISO format YYYY-MM-DD.
+                  Extract from the user message (e.g. 'May 1st' → '2026-05-01',
+                  'od 1. maja' → '2026-05-01').
+              - collect: analytics_date_to
+                description: >
+                  End date for the custom range in ISO format YYYY-MM-DD.
+                  If the user did not specify an end date, use today's date.
+              - call: get_expenses
+                mcp_server: finance_db
+                mapping:
+                  input:
+                    - param: period
+                      slot: analytics_period
+                    - param: date_from
+                      slot: analytics_date_from
+                    - param: date_to
+                      slot: analytics_date_to
+                    - param: category
+                      slot: analytics_category_filter
+                  output:
+                    - slot: analytics_result
+                      value: result.structuredContent.result
+                    - slot: analytics_error
+                      value: result.structuredContent.has_error
+                next:
+                  - if: slots.analytics_error
+                    then:
+                      - action: utter_analytics_error
+                        next: END
+                  - else:
+                      - action: utter_analytics_result
+                        next: END
+          - else:
+              - call: get_expenses
+                mcp_server: finance_db
+                mapping:
+                  input:
+                    - param: period
+                      slot: analytics_period
+                    - param: category
+                      slot: analytics_category_filter
+                  output:
+                    - slot: analytics_result
+                      value: result.structuredContent.result
+                    - slot: analytics_error
+                      value: result.structuredContent.has_error
+                next:
+                  - if: slots.analytics_error
+                    then:
+                      - action: utter_analytics_error
+                        next: END
+                  - else:
+                      - action: utter_analytics_result
+                        next: END

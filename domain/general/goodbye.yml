@@ -1,0 +1,9 @@
+responses:
+  utter_goodbye:
+    - text: "Goodbye! Take care!"
+      translation:
+        sr: "Doviđenja! Sretno!"
+    - text: "Thanks for the chat. Have a great day!"
+    - text: "Catch you later! Feel free to come back anytime."
+    - text: "Goodbye for now — I'm here if you need anything."
+    - text: "Take care! Come back if you have any more questions."

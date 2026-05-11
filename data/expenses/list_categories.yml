@@ -1,0 +1,29 @@
+version: "3.1"
+
+flows:
+  list_categories:
+    name: list_categories
+    description: >
+      List the expense categories the user has used so far.
+      Triggered by questions like "what categories do I have?",
+      "show me my categories", "koje kategorije imam?",
+      "prikaži mi kategorije", "which categories exist?".
+    steps:
+      - id: fetch_categories
+        call: list_categories
+        mcp_server: finance_db
+        mapping:
+          input: []
+          output:
+            - slot: categories_result
+              value: result.structuredContent.result
+            - slot: analytics_error
+              value: result.structuredContent.has_error
+        next:
+          - if: slots.analytics_error
+            then:
+              - action: utter_categories_error
+                next: END
+          - else:
+              - action: utter_categories_result
+                next: END

@@ -1,0 +1,40 @@
+version: "3.1"
+
+slots:
+  skills_summary:
+    type: text
+    initial_value: "logging your expenses and showing spending breakdowns by category or time period"
+    mappings:
+      - type: controlled
+  example_questions:
+    type: text
+    initial_value: |
+      - I spent 1200 RSD on groceries today.
+      - Show me my spending this month.
+      - How much did I spend on food last month?
+      - Potrošio sam 500 dinara na kafu juče.
+    mappings:
+      - type: controlled
+  agent_name:
+    type: text
+    initial_value: "your personal finance assistant"
+    mappings:
+      - type: controlled
+
+responses:
+  utter_greeting:
+    - text: "Hi! I'm {agent_name}. I can help you with {skills_summary}.\n\nHere are a few things you can ask me:\n{example_questions}\nHow can I help you today?"
+      metadata:
+        rephrase: True
+      translation:
+        sr: "Zdravo! Ja sam vaš lični finansijski asistent. Mogu da pomognem sa {skills_summary}.\n\nEvo šta me možete pitati:\n{example_questions}\nKako mogu da vam pomognem?"
+  utter_hello:
+    - text: "Hi! I'm here to help you track your personal finances. How can I assist you?"
+      metadata:
+        rephrase: True
+      translation:
+        sr: "Zdravo! Tu sam da vam pomognem da pratite lične finansije. Kako mogu da pomognem?"
+  utter_help:
+    - text: "I can help you with {skills_summary}.\n\nHere are a few things you can ask me:\n{example_questions}"
+      translation:
+        sr: "Mogu da vam pomognem sa {skills_summary}.\n\nEvo šta me možete pitati:\n{example_questions}"

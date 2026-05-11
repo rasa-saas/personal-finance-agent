@@ -1,0 +1,79 @@
+version: "3.1"
+
+flows:
+  log_expense:
+    description: >
+      Logs a personal expense. Use when the user says they spent money, paid for
+      something, or wants to record a purchase. Captures amount, currency (default RSD),
+      category, date, and an optional description. Skips the confirmation step if
+      the user provided all details upfront in one message.
+    steps:
+      - collect: expense_amount
+        description: >
+          The money amount spent, as a positive number (e.g. 1200, 45.50).
+          Extract only the numeric value.
+        rejections:
+          - if: slots.expense_amount <= 0
+            utter: utter_invalid_expense_amount
+
+      - collect: expense_currency
+        description: >
+          Currency for the expense. Must be one of: rsd, eur, usd, gbp, chf, other.
+          Default to rsd if the user doesn't specify a currency (e.g. just says "dinara"
+          or gives no currency at all — assume RSD). Use eur for "evra" / "eura".
+
+      - collect: expense_category
+        description: >
+          Spending category. One of: food, transport, utilities, entertainment,
+          health, shopping, other. Map common phrases: restaurant/grocery → food,
+          bus/taxi/gas → transport, electricity/water → utilities.
+
+      - collect: expense_date
+        description: >
+          Date when the expense happened. Accepts: 'today', 'yesterday', 'danas',
+          'juče', or a specific date in YYYY-MM-DD format.
+
+      - collect: expense_confirm
+        description: >
+          Whether to save the expense. Set to true automatically if the user
+          already provided all the details in one message (amount, currency,
+          category, and date were all clear from their input — no info was
+          missing and no clarification was needed). Only ask for confirmation
+          if the bot had to prompt for one or more missing fields.
+          Set to false only if the user explicitly cancels.
+        ask_before_filling: false
+        next:
+          - if: not slots.expense_confirm
+            then:
+              - action: utter_expense_cancelled
+                next: END
+          - else: save_expense_step
+
+      - id: save_expense_step
+        call: append_expense
+        mcp_server: finance_db
+        mapping:
+          input:
+            - param: amount
+              slot: expense_amount
+            - param: currency
+              slot: expense_currency
+            - param: category
+              slot: expense_category
+            - param: date
+              slot: expense_date
+            - param: description
+              slot: expense_description
+          output:
+            - slot: saved_expense_summary
+              value: result.structuredContent.summary
+            - slot: has_save_error
+              value: result.structuredContent.has_error
+        next:
+          - if: slots.has_save_error
+            then:
+              - action: utter_expense_save_error
+                next: END
+          - else:
+              - action: utter_expense_saved
+                next: END

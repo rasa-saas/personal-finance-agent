@@ -1,0 +1,35 @@
+stub_custom_actions:
+  action_get_spending_analytics:
+    events:
+      - event: slot
+        name: analytics_error
+        value: false
+      - event: slot
+        name: analytics_result
+        value: "Period: This Month\nExpenses: 3\n\nBy currency:\n  • RSD: 3,400.00\n\nBy category:\n  • food: 2,000.00\n  • transport: 1,400.00"
+    responses: []
+
+test_cases:
+  - test_case: spending analytics this month
+    steps:
+      - user: "Show me my spending this month"
+        assertions:
+          - flow_started:
+              flow_ids:
+                - get_spending_analytics
+              operator: any
+          - action_executed: action_get_spending_analytics
+          - bot_uttered:
+              utter_name: utter_analytics_result
+
+  - test_case: spending analytics with category filter
+    steps:
+      - user: "How much did I spend on food this month?"
+        assertions:
+          - flow_started:
+              flow_ids:
+                - get_spending_analytics
+              operator: any
+          - action_executed: action_get_spending_analytics
+          - bot_uttered:
+              utter_name: utter_analytics_result

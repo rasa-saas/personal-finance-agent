@@ -1,0 +1,39 @@
+version: "3.1"
+actions:
+  - "action_human_handoff"
+
+slots: 
+ confirm_human_handoff:
+    type: "bool"
+    mappings:
+      - type: "from_llm"
+
+responses:
+  utter_ask_confirm_human_handoff:
+    - text: "Do you want to be connected to a specialist?"
+      translation:
+        sr: "Želite li da vas povežem sa operaterom?"
+      buttons:
+        - payload: "/SetSlots(confirm_human_handoff=True)"
+          title: "Yes"
+        - payload: "/SetSlots(confirm_human_handoff=False)"
+          title: "No"
+
+  utter_transferring_to_human:
+    - text: "I'm connecting you with a specialist now. They'll be with you shortly!"
+      metadata:
+        rephrase: True
+      translation:
+        sr: "Prebacujem vas na operatera. Biće s vama uskoro!"
+
+  utter_human_handoff_cancelled:
+    - text: "No problem! I'll continue helping you. What else can I assist you with?"
+      metadata:
+        rephrase: True
+      translation:
+        sr: "Nema problema! Nastavimo. Šta mogu da vam pomognem?"
+
+  utter_transfer_to_manager:
+    - text: "I will transfer the following summary of our conversation:\n{summary}"
+      translation:
+        sr: "Prosleđujem sledeći sažetak razgovora:\n{summary}"
